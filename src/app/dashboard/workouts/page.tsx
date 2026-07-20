@@ -20,12 +20,14 @@ import {
   X,
   Flame,
   Loader2,
+  Gamepad2,
+  ExternalLink,
 } from 'lucide-react'
 
 export default function WorkoutsPage() {
   const { user } = useAuth()
   const { toast } = useToast()
-  const [activeTab, setActiveTab] = useState<'library' | 'builder' | 'log' | 'history'>('library')
+  const [activeTab, setActiveTab] = useState<'library' | 'builder' | 'log' | 'history' | 'game'>('library')
   const [templates, setTemplates] = useState<WorkoutTemplate[]>([])
   const [instances, setInstances] = useState<WorkoutInstance[]>([])
   const [loading, setLoading] = useState(true)
@@ -68,6 +70,7 @@ export default function WorkoutsPage() {
           { id: 'builder', label: 'Builder', icon: Dumbbell },
           { id: 'log', label: 'Log', icon: ListTodo },
           { id: 'history', label: 'History', icon: Clock },
+          { id: 'game', label: 'Game', icon: Gamepad2 },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -92,6 +95,7 @@ export default function WorkoutsPage() {
           {activeTab === 'builder' && <BuilderView templates={templates} isPaid={isPaid} onSaved={refresh} />}
           {activeTab === 'log' && <LogView templates={templates} onLogged={refresh} />}
           {activeTab === 'history' && <HistoryView instances={instances} />}
+          {activeTab === 'game' && <GameView />}
         </>
       )}
     </div>
@@ -635,6 +639,44 @@ function HistoryView({ instances }: { instances: WorkoutInstance[] }) {
           </div>
         </div>
       ))}
+    </div>
+  )
+}
+
+function GameView() {
+  const gameUrl =
+    process.env.NEXT_PUBLIC_GODOT_GAME_URL?.trim() ||
+    'https://matuxy79.github.io/GAME-JAM-JAN-26/'
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="font-bold">Colony Sim Training Game</h3>
+          <p className="text-sm text-gray-500">
+            Play directly in your dashboard. Set <code>NEXT_PUBLIC_GODOT_GAME_URL</code> to switch builds.
+          </p>
+        </div>
+        <a
+          href={gameUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-100 text-sm font-semibold hover:bg-gray-200"
+        >
+          Open full screen
+          <ExternalLink className="w-4 h-4" />
+        </a>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <iframe
+          title="GongaFit Godot Colony Game"
+          src={gameUrl}
+          className="w-full h-[70vh] min-h-[520px] bg-black"
+          loading="lazy"
+          allow="fullscreen; gamepad; autoplay"
+        />
+      </div>
     </div>
   )
 }
